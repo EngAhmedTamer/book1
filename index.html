@@ -301,6 +301,12 @@
             background: rgba(99, 102, 241, 0.05);
         }
 
+        /* Phone input specific */
+        .form-input[type="tel"] {
+            direction: ltr;
+            text-align: right;
+        }
+
         .grade-options {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -517,6 +523,15 @@
                         المدرسة
                     </label>
                     <input type="text" name="school" class="form-input" placeholder="اسم مدرستك" required>
+                </div>
+
+                <!-- ✅ NEW: Phone number field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-phone"></i>
+                        رقم التليفون
+                    </label>
+                    <input type="tel" name="phone" class="form-input" placeholder="01xxxxxxxxx" pattern="[0-9]*" inputmode="numeric" required>
                 </div>
 
                 <div class="form-group">
