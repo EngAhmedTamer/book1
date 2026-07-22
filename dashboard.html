@@ -25,7 +25,7 @@
         let allBookings = [];
 
         // Load bookings in real-time
-        const q = query(collection(db, "bookings"), orderBy("created_at", "desc"));
+        const q = query(collection(db, "bookings"));
         onSnapshot(q, (snapshot) => {
             allBookings = [];
             snapshot.forEach((doc) => {
