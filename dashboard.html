@@ -24,8 +24,11 @@
 
         let allBookings = [];
 
-        // Load bookings in real-time
+        // ✅ الحل: شيلنا orderBy مؤقتاً عشان نتأكد إنه مش سبب المشكلة
+        // لو عايز ترجعه، اعمل Index في Firebase Console
         const q = query(collection(db, "bookings"));
+        
+        // ✅ أضفنا error handling عشان نشوف أي خطأ
         onSnapshot(q, (snapshot) => {
             allBookings = [];
             snapshot.forEach((doc) => {
@@ -33,12 +36,16 @@
             });
             renderBookings(allBookings);
             updateStats(allBookings);
+        }, (error) => {
+            console.error("خطأ في Firebase:", error);
+            document.getElementById('bookingsTable').innerHTML = 
+                '<tr><td colspan="7" style="text-align:center;padding:40px;color:#ef4444;">❌ خطأ: ' + error.message + '</td></tr>';
         });
 
         function renderBookings(bookings) {
             const tbody = document.getElementById('bookingsTable');
             if (bookings.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#94a3b8;"><i class="fas fa-inbox" style="font-size:2rem;margin-bottom:10px;display:block;"></i>لا توجد طلبات حتى الآن</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#94a3b8;"><i class="fas fa-inbox" style="font-size:2rem;margin-bottom:10px;display:block;"></i>لا توجد طلبات حتى الآن</td></tr>';
                 return;
             }
 
@@ -118,10 +125,8 @@
                 b.created_at ? new Date(b.created_at.seconds * 1000).toLocaleString('ar-EG') : ''
             ]);
 
-            let csv = '﻿' + headers.join(',') + '
-';
-            rows.forEach(r => { csv += r.join(',') + '
-'; });
+            let csv = '\ufeff' + headers.join(',') + '\n';
+            rows.forEach(r => { csv += r.join(',') + '\n'; });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
@@ -307,7 +312,6 @@
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
-<base target="_blank">
 </head>
 <body>
     <div class="header">
