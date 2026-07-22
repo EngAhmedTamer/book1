@@ -6,6 +6,57 @@
     <title>حجز طلاب - Eng / Ahmed Tamer Saleh</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA_zHj694kRTAu58WFwpIV3UFU6WkJpe0E",
+            authDomain: "student-booking-8b880.firebaseapp.com",
+            projectId: "student-booking-8b880",
+            storageBucket: "student-booking-8b880.firebasestorage.app",
+            messagingSenderId: "82344935843",
+            appId: "1:82344935843:web:6d1ad23aa4ff1de214da16"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.submitBooking = async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const loading = document.getElementById('loading');
+
+            btnText.style.display = 'none';
+            loading.classList.add('active');
+            btn.disabled = true;
+
+            try {
+                await addDoc(collection(db, "bookings"), {
+                    student_name: document.getElementById('student_name').value,
+                    school: document.getElementById('school').value,
+                    phone: document.getElementById('phone').value,
+                    grade: document.querySelector('input[name="grade"]:checked').value,
+                    created_at: serverTimestamp()
+                });
+
+                document.getElementById('successOverlay').classList.add('active');
+                document.getElementById('bookingForm').reset();
+            } catch (error) {
+                console.error(error);
+                alert('حدث خطأ، حاول مرة أخرى');
+            } finally {
+                btnText.style.display = 'flex';
+                loading.classList.remove('active');
+                btn.disabled = false;
+            }
+        };
+
+        window.closeSuccess = function() {
+            document.getElementById('successOverlay').classList.remove('active');
+        };
+    </script>
     <style>
         :root {
             --primary: #6366f1;
@@ -69,7 +120,6 @@
             100% { transform: translateY(-10vh) scale(1); opacity: 0; }
         }
 
-        /* ===== HERO SECTION WITH BIG IMAGE ===== */
         .hero {
             position: relative;
             padding: 80px 20px 40px;
@@ -77,7 +127,6 @@
             overflow: hidden;
         }
 
-        /* Flying code snippets */
         .code-float {
             position: absolute;
             font-family: 'Fira Code', 'Consolas', monospace;
@@ -116,7 +165,6 @@
             100% { transform: translateY(-40px) translateX(10px); opacity: 0; }
         }
 
-        /* Big image container */
         .hero-image-container {
             position: relative;
             display: inline-block;
@@ -146,7 +194,6 @@
                 inset 0 0 80px rgba(99, 102, 241, 0.08);
         }
 
-        /* Decorative frame behind image */
         .hero-frame {
             position: absolute;
             top: -15px; left: -15px; right: -15px; bottom: -15px;
@@ -169,7 +216,6 @@
             50% { border-color: rgba(99, 102, 241, 0.4); }
         }
 
-        /* Corner decorations */
         .corner {
             position: absolute;
             width: 30px; height: 30px;
@@ -181,7 +227,6 @@
         .corner-bl { bottom: -10px; left: -10px; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
         .corner-br { bottom: -10px; right: -10px; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
 
-        /* Code brackets decoration */
         .code-bracket {
             position: absolute;
             font-family: 'Fira Code', monospace;
@@ -300,12 +345,7 @@
             box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
             background: rgba(99, 102, 241, 0.05);
         }
-
-        /* Phone input specific */
-        .form-input[type="tel"] {
-            direction: ltr;
-            text-align: right;
-        }
+        .form-input[type="tel"] { direction: ltr; text-align: right; }
 
         .grade-options {
             display: grid;
@@ -430,7 +470,6 @@
             border-top: 1px solid var(--border);
             margin-top: 20px;
         }
-        footer a { color: var(--primary); text-decoration: none; }
 
         @media (max-width: 480px) {
             .name { font-size: 1.8rem; }
@@ -462,6 +501,7 @@
         .glow-orb-2 { bottom: 10%; left: -100px; background: var(--accent); animation: orbFloat 10s ease-in-out infinite reverse; }
         @keyframes orbFloat { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-30px, 30px); } }
     </style>
+<base target="_blank">
 </head>
 <body>
     <div class="bg-animation"></div>
@@ -508,13 +548,13 @@
                 <p>املأ بياناتك وسيتم التواصل معك في أقرب وقت</p>
             </div>
 
-            <form id="bookingForm" action="https://formspree.io/f/meeylkyn" method="POST">
+            <form id="bookingForm" onsubmit="submitBooking(event)">
                 <div class="form-group">
                     <label class="form-label">
                         <i class="fas fa-user"></i>
                         اسم الطالب
                     </label>
-                    <input type="text" name="student_name" class="form-input" placeholder="اكتب اسمك الكامل" required>
+                    <input type="text" id="student_name" name="student_name" class="form-input" placeholder="اكتب اسمك الكامل" required>
                 </div>
 
                 <div class="form-group">
@@ -522,16 +562,15 @@
                         <i class="fas fa-school"></i>
                         المدرسة
                     </label>
-                    <input type="text" name="school" class="form-input" placeholder="اسم مدرستك" required>
+                    <input type="text" id="school" name="school" class="form-input" placeholder="اسم مدرستك" required>
                 </div>
 
-                <!-- ✅ NEW: Phone number field -->
                 <div class="form-group">
                     <label class="form-label">
                         <i class="fas fa-phone"></i>
                         رقم التليفون
                     </label>
-                    <input type="tel" name="phone" class="form-input" placeholder="01xxxxxxxxx" pattern="[0-9]*" inputmode="numeric" required>
+                    <input type="tel" id="phone" name="phone" class="form-input" placeholder="01xxxxxxxxx" pattern="[0-9]*" inputmode="numeric" required>
                 </div>
 
                 <div class="form-group">
@@ -566,9 +605,6 @@
                         </div>
                     </div>
                 </div>
-
-                <input type="hidden" name="_replyto" value="ahmedibntamer@gmail.com">
-                <input type="hidden" name="_subject" value="طلب حجز جديد - منصة الطلاب">
 
                 <button type="submit" class="submit-btn" id="submitBtn">
                     <span class="btn-text">
@@ -611,43 +647,6 @@
             particle.style.width = (Math.random() * 4 + 2) + 'px';
             particle.style.height = particle.style.width;
             particlesContainer.appendChild(particle);
-        }
-
-        const form = document.getElementById('bookingForm');
-        const submitBtn = document.getElementById('submitBtn');
-        const btnText = submitBtn.querySelector('.btn-text');
-        const loading = document.getElementById('loading');
-
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            btnText.style.display = 'none';
-            loading.classList.add('active');
-            submitBtn.disabled = true;
-
-            try {
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    body: new FormData(form),
-                    headers: { 'Accept': 'application/json' }
-                });
-
-                if (response.ok) {
-                    document.getElementById('successOverlay').classList.add('active');
-                    form.reset();
-                } else {
-                    alert('حدث خطأ، حاول مرة أخرى');
-                }
-            } catch (error) {
-                alert('حدث خطأ في الاتصال، حاول مرة أخرى');
-            } finally {
-                btnText.style.display = 'flex';
-                loading.classList.remove('active');
-                submitBtn.disabled = false;
-            }
-        });
-
-        function closeSuccess() {
-            document.getElementById('successOverlay').classList.remove('active');
         }
     </script>
 </body>
